@@ -1,0 +1,44 @@
+# ResidualPolicy defaults. A controller overrides them from
+# <ControllerModulePath>/etc/<Controller>/plugins/ResidualPolicy.yaml or
+# ~/.config/mc_rtc/controllers/<Controller>/plugins/ResidualPolicy.yaml.
+
+# Arm as soon as every check passes, and again after a non-latching cut. When false,
+# arm with the GUI button or the ResidualPolicy::Arm datastore call.
+auto_arm: false
+# Seconds from zero to full authority, and back on disarm or degraded inputs.
+authority_ramp_s: 2.0
+# Allow arming while a term is filled from a stand-in (e.g. no joint torque sensors).
+allow_degraded: false
+# Observer whose success the estimate check requires, and the largest per-tick jump of
+# the estimated root or the kinematic anchor frame [m].
+state_observer: KinematicInertial
+max_anchor_jump: 0.05
+# Differences from the training provenance to tolerate: file roles (pd_gains,
+# controller_config_2, ...) or paths. Anything else refuses arming. controller_binary waives
+# every check on the controller's binaries (hashes, paths, the running library), which a rebuild
+# on another machine fails: a stopgap until training records an identity that survives one.
+allowed_differences: []
+# The robot the interface sends to the drives, which the residual is written into.
+# output: mc_rtc's output robot (MCGlobalController::robot()), as mc_mujoco reads it.
+# control: the controller's robot (controller().robot()), before output conversion. That
+# robot is also the QP's state: the plugin puts the base joints back before each run.
+command_robot: output
+
+filter:
+  # type is required and has no default; without it the plugin stays inert. Set it in
+  # the controller's ResidualPolicy.yaml:
+  #   closest_safe: base + residual bit for bit unless a limit binds, then the closest
+  #     command within the limits (one eigen-quadprog QP, no state).
+  #   mc_rtc_qp: a private robot copy tracks base + residual through mc_rtc's QP solver
+  #     with its joint and collision dampers (smoothed, 4-20 ms late depending on stiffness).
+  position_margin: 0.02
+  # Bound kp (q_cmd - q) + kd (qd_cmd - qd) by the effort limits, with the drive's
+  # gains from <robot>::GetPDGains.
+  torque_limit: false
+  gamma: 1.0              # closest_safe
+  stiffness: 9.0e4        # mc_rtc_qp
+  weight: 1000.0          # mc_rtc_qp
+  velocity_percent: 1.0   # mc_rtc_qp
+  # Self-collision pairs default to the robot module's minimal set, as the base uses.
+  # collisions:
+  #   - {body1: torso_link, body2: left_elbow_link, iDist: 0.05, sDist: 0.03}
