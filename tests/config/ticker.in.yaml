@@ -1,0 +1,11 @@
+# mc_rtc configuration for the smoke tests; nothing outside the build tree is touched.
+MainRobot: "@RESIDUAL_POLICY_MAIN_ROBOT@"
+Enabled: @RESIDUAL_POLICY_BASE@
+Timestep: 0.002
+Log: false
+GUIServer:
+  Enable: false
+
+Plugins: @TICKER_PLUGINS@
+GlobalPluginPaths: ["@PLUGIN_DIR@"]
+ControllerModulePaths: [@TICKER_OVERLAY_LIST@]

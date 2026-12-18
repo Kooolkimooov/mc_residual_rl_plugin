@@ -1,0 +1,48 @@
+<!-- unitree_mujoco scene for the MCControlG1 runs: the G1 next to the cart of the mc_mujoco
+     runs, where LocomanipController starts it (obj init_pos x = 0.75 m in its
+     g1_29dof_rev_1_0.yaml). The cart copies ~/.config/mc_rtc/mc_mujoco/Cart.xml, 25 kg,
+     inside the G1 training range of 13.5 to 31 kg: keep the two in step.
+     g1_29dof_rev_1_0.xml beside this file is generated from unitree_mujoco's model; see
+     CMakeLists.txt. -->
+<mujoco model="g1_29dof_rev_1_0 cart scene">
+  <include file="g1_29dof_rev_1_0.xml"/>
+
+  <statistic center="0.4 0 0.5" extent="2.0"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="-130" elevation="-20"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <body name="cart" pos="0.75 0 0">
+      <freejoint/>
+      <inertial pos="0.4 0.0 0.3" mass="25" diaginertia="1.0 1.0 1.0"/>
+      <!-- The box (contype 2) touches only the floor, through the pair below, as in Cart.xml. -->
+      <geom name="cart_box" size="0.425 0.4 0.325" pos="0.425 0 0.325" type="box" rgba="0.3 0.5 0.2 1"
+            friction="0.05" priority="1" condim="3" group="1" density="0" contype="2" conaffinity="2"/>
+      <!-- The bar the hands hold, 0.95 m high, and its two struts. -->
+      <geom size="0.015 0.4" pos="-0.35 0 0.95" quat="0.707107 0.707107 0 0" type="cylinder" rgba="0.3 0.5 0.2 1"
+            condim="3" group="1" density="0"/>
+      <geom size="0.015 0.243" pos="-0.175 0.38 0.8" quat="0.908513 0 -0.417857 0" type="cylinder"
+            rgba="0.3 0.5 0.2 1" condim="3" group="1" density="0"/>
+      <geom size="0.015 0.243" pos="-0.175 -0.38 0.8" quat="0.908513 0 -0.417857 0" type="cylinder"
+            rgba="0.3 0.5 0.2 1" condim="3" group="1" density="0"/>
+    </body>
+  </worldbody>
+
+  <contact>
+    <pair geom1="cart_box" geom2="floor" condim="3" friction="0.5 0.05"/>
+  </contact>
+</mujoco>

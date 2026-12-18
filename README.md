@@ -3,8 +3,9 @@
 Deploys an mc_mjlab residual policy on an unmodified mc_rtc base controller, with
 a post-solve safety filter. The `master` branch builds the core without a robot
 or policy export. To build the plugin, select one format 4 export with
-`RESIDUAL_POLICY_EXPORT`. The `g1` branch adds the G1 exports, deployment
-guide, simulator configurations and integration tests.
+`RESIDUAL_POLICY_EXPORT`. This branch includes the G1 exports, simulator
+configurations and integration tests. See the [G1 deployment guide](G1.md)
+for the default export and build instructions.
 
 The deploy unit is an mc_rtc `GlobalPlugin`, `ResidualPolicy`, built once per
 export. Its `after()` runs once the controller has solved and mc_rtc has
@@ -100,7 +101,7 @@ The core requires CMake 3.22 or later, a C++17 compiler, mc_rtc, eigen-quadprog,
 sch-core and OpenSSL. Adjust the prefix path to your installation.
 
 ```sh
-cmake -S . -B build-core -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+cmake -S . -B build-core -DRESIDUAL_POLICY_EXPORT= -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_PREFIX_PATH="$HOME/workspace/install;/opt/ros/jazzy"
 cmake --build build-core -j 4
 ctest --test-dir build-core --output-on-failure
@@ -127,7 +128,7 @@ with existing mc_mjlab exports. The plugin compiles this copy and reads no
 manifest at run time. At startup it
 reads only `policy.onnx`, which must still hash as exported. To deploy another
 export, configure another build directory. With `RESIDUAL_POLICY_EXPORT` empty, only
-the core library and the compile checks are built.
+the core library, compile checks and G1 safety filter test are built.
 
 ## Init and tick
 

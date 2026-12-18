@@ -63,6 +63,5 @@ CMakeUserPresets.json
 build
 .cache
 
-# Local policy exports and out-of-tree builds
-/exports/
+# Out-of-tree builds
 /build-*/

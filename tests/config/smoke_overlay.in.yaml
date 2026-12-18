@@ -1,0 +1,7 @@
+# Ticker overlay: the Ticker simulates encoders but no joint torques, so the
+# joint_torque term is a stand-in there.
+allow_degraded: true
+auto_arm: @AUTO_ARM@
+command_robot: @COMMAND_ROBOT@
+filter:
+  type: @FILTER@

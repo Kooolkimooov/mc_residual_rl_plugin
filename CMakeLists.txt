@@ -14,7 +14,7 @@ include(CTest)
 # An observation source without a compute case is a build error, not a silent zero.
 add_compile_options(-Werror=switch)
 
-set(RESIDUAL_POLICY_EXPORT ""
+set(RESIDUAL_POLICY_EXPORT "${PROJECT_SOURCE_DIR}/exports/g1-52a2258-37kg-credit-walk-heading-s42-rerun-1999"
     CACHE PATH "mc_mjlab deploy export (deploy.json, deploy.h, policy.onnx) the plugin is built for; empty builds the core only")
 set(RESIDUAL_POLICY_RLQP_ROOT "$ENV{HOME}/git/new-rl-qp-controller"
     CACHE PATH "Checkout of isri-aist/new-rl-qp-controller (inference wrapper and ONNX Runtime)")
@@ -51,6 +51,10 @@ if(BUILD_TESTING)
   export_check(residual_offset 3 "residual offsets must be zero")
   export_check(action_order 4 "executed_residual must list the residual joints in action order")
   export_check(effort_limit 5 "joint_torque_fraction needs one positive effort limit per joint")
+
+  add_executable(test_safety_filter tests/test_safety_filter.cpp)
+  target_link_libraries(test_safety_filter PRIVATE residual_policy_core)
+  add_test(NAME safety_filter COMMAND test_safety_filter)
 endif()
 
 if(NOT RESIDUAL_POLICY_EXPORT)
@@ -72,7 +76,6 @@ string(JSON RESIDUAL_POLICY_MAIN_ROBOT GET "${DEPLOY}" robot mc_rtc_module)
 string(JSON RESIDUAL_POLICY_BASE GET "${DEPLOY}" provenance base_controller_provenance controller_name)
 string(JSON MODEL_FILE GET "${DEPLOY}" model file)
 string(JSON MODEL_SHA256 GET "${DEPLOY}" model sha256)
-unset(DEPLOY)
 file(SHA256 "${RESIDUAL_POLICY_EXPORT}/${MODEL_FILE}" MODEL_FILE_SHA256)
 if(NOT MODEL_FILE_SHA256 STREQUAL MODEL_SHA256)
   message(FATAL_ERROR "${RESIDUAL_POLICY_EXPORT}/${MODEL_FILE} is not the model deploy.json was exported with")
@@ -135,4 +138,8 @@ if(BUILD_TESTING AND EXISTS "${RESIDUAL_POLICY_EXPORT}/trace.json")
   add_executable(test_policy tests/test_policy.cpp)
   target_link_libraries(test_policy PRIVATE residual_policy_inference residual_policy_export)
   add_test(NAME policy_parity COMMAND test_policy "${RESIDUAL_POLICY_EXPORT}/trace.json")
+endif()
+
+if(BUILD_TESTING AND RESIDUAL_POLICY_MAIN_ROBOT MATCHES "G1")
+  include(tests/g1.cmake)
 endif()

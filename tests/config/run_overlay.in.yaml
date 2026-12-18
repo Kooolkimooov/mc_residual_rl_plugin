@@ -1,0 +1,7 @@
+# ResidualPolicy for an mc_mujoco or MCControlG1 run with the @FILTER@ filter. auto_arm
+# keeps its default (false): the run starts in shadow, and the base controller runs
+# untouched until Plugins > ResidualPolicy > Arm is pressed.
+# @COMMAND_ROBOT_NOTE@
+command_robot: @COMMAND_ROBOT@
+filter:
+  type: @FILTER@

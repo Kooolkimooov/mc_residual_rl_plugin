@@ -1,0 +1,25 @@
+# mc_rtc configuration for MCControlG1 (mc_unitree2) driving unitree_mujoco: @RESIDUAL_POLICY_BASE@
+# with ResidualPolicy (@FILTER@ filter). MCControlG1 reads the Unitree section from the global
+# configuration, which leaves --conf out, so pass this file both as --conf and in
+# MC_RTC_CONTROLLER_CONFIG.
+MainRobot: "@RESIDUAL_POLICY_MAIN_ROBOT@"
+Enabled: @RESIDUAL_POLICY_BASE@
+Timestep: 0.002
+Log: true
+Plugins: [ResidualPolicy]
+GlobalPluginPaths: ["@PLUGIN_DIR@"]
+# Holds etc/@RESIDUAL_POLICY_BASE@/plugins/ResidualPolicy.yaml, the per-controller overlay.
+ControllerModulePaths: ["@OVERLAY_DIR@"]
+
+Unitree:
+  g1:
+    # Loopback selects simulation: DDS domain 1, unitree_mujoco's default. A robot is only
+    # reached through its own network interface, never from this file.
+    network-interface: lo
+    mode: Position
+    # Training's PD gains (the pd_gains file of deploy.json's provenance), in motor order,
+    # which is the G1's joint order. The wait gains hold the stance before the controller runs.
+    kp: [@UNITREE_KP@]
+    kd: [@UNITREE_KD@]
+    kp_wait: [@UNITREE_KP@]
+    kd_wait: [@UNITREE_KD@]

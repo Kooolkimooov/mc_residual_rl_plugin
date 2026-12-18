@@ -1,0 +1,9 @@
+# mc_rtc configuration for mc_mujoco: @RESIDUAL_POLICY_BASE@ with ResidualPolicy (@FILTER@ filter).
+MainRobot: "@RESIDUAL_POLICY_MAIN_ROBOT@"
+Enabled: @RESIDUAL_POLICY_BASE@
+Timestep: 0.002
+Log: true
+Plugins: [ResidualPolicy]
+GlobalPluginPaths: ["@PLUGIN_DIR@"]
+# Holds etc/@RESIDUAL_POLICY_BASE@/plugins/ResidualPolicy.yaml, the per-controller overlay.
+ControllerModulePaths: ["@OVERLAY_DIR@"]
